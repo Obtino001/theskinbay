@@ -1,13 +1,12 @@
-{%- comment -%} Gifts page, editor-managed gift offers with hover/tap flip to reveal the offer {%- endcomment -%}
+{%- comment -%} Gifts page: editor-managed GWP offers, modern branded cards + Emmalee Sloop signature. {%- endcomment -%}
 <section class="gp" data-section-id="{{ section.id }}">
 
   <div class="gp-hero">
     <div class="gp-hero-inner">
+      <p class="gp-eyebrow">{{ section.settings.eyebrow | default: 'Complimentary' }}</p>
       {%- if section.settings.header_image != blank -%}
         <img class="gp-banner" src="{{ section.settings.header_image | asset_url }}" alt="{{ section.settings.heading | default: 'Gifts & Rewards' | strip_html | escape }}">
-        <h1 class="gp-title-h gp-vh">{{ section.settings.heading | default: 'Gifts & Rewards' }}</h1>
       {%- else -%}
-        <p class="gp-eyebrow">{{ section.settings.eyebrow | default: 'Complimentary' }}</p>
         <h1 class="gp-title-h">{{ section.settings.heading | default: 'Gifts & Rewards' }}</h1>
       {%- endif -%}
       {%- if section.settings.lede != blank -%}<p class="gp-lede">{{ section.settings.lede }}</p>{%- endif -%}
@@ -19,9 +18,9 @@
     <div class="gp-founder-inner">
       <img class="gp-founder-photo" src="{{ 'email-founder-emmalee.jpg' | asset_url }}" alt="Emmalee Fitton, Founder of The Skin Bay" width="120" height="120" loading="lazy">
       <div class="gp-founder-body">
-        <p class="gp-founder-kicker">A Note From Our Founder</p>
+        <p class="gp-founder-kicker">A note from our founder</p>
         <p class="gp-founder-quote">{{ section.settings.founder_quote }}</p>
-        <p class="gp-founder-name">Emmalee</p>
+        <img class="gp-founder-sig" src="{{ 'av-sig-emmalee.png' | asset_url }}" alt="Emmalee" loading="lazy">
       </div>
     </div>
   </div>
@@ -31,18 +30,20 @@
     <div class="gp-grid">
       {%- for block in section.blocks -%}
         {%- assign img = block.settings.image -%}
-        <div class="gp-card" data-gift {{ block.shopify_attributes }}>
-          <div class="gp-front">
+        {%- assign link = block.settings.link -%}
+        <a class="gp-card" href="{{ link | default: '#' }}" {{ block.shopify_attributes }}>
+          <div class="gp-img">
             {%- if img != blank -%}<img src="{{ img | image_url: width: 700 }}" alt="{{ block.settings.title | escape | default: 'Gift offer' }}" loading="lazy">
             {%- elsif block.settings.image_url != blank -%}<img src="{{ block.settings.image_url }}" alt="{{ block.settings.title | escape | default: 'Gift offer' }}" loading="lazy">
-            {%- else -%}<div class="gp-front-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M20 12v10H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>{%- endif -%}
+            {%- else -%}<div class="gp-img-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M20 12v10H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>{%- endif -%}
+            <span class="gp-flag">Gift</span>
           </div>
-          <div class="gp-back">
-            {%- if block.settings.title != blank -%}<span class="gp-card-title">{{ block.settings.title }}</span>{%- endif -%}
-            <span class="gp-offer">{{ block.settings.offer | default: 'Add your offer text in the editor.' }}</span>
-            {%- if block.settings.link != blank -%}<a class="gp-shop" href="{{ block.settings.link }}">Shop &#8250;</a>{%- endif -%}
+          <div class="gp-body">
+            {%- if block.settings.title != blank -%}<span class="gp-label">{{ block.settings.title }}</span>{%- endif -%}
+            <p class="gp-offer">{{ block.settings.offer | default: '' }}</p>
+            {%- if link != blank -%}<span class="gp-shop">Shop the deal <span class="gp-arrow">&#8250;</span></span>{%- endif -%}
           </div>
-        </div>
+        </a>
       {%- endfor -%}
     </div>
     {%- comment -%} Live feed the PDP reads so its gift box always matches this page {%- endcomment -%}
@@ -52,7 +53,8 @@
         {%- assign _coll = '' -%}{%- assign _prod = '' -%}{%- assign _url = _lk -%}
         {%- if _lk contains '/collections/' -%}{%- assign _coll = _lk | split: '/collections/' | last | split: '?' | first -%}{%- assign _url = '/collections/' | append: _coll -%}
         {%- elsif _lk contains '/products/' -%}{%- assign _prod = _lk | split: '/products/' | last | split: '?' | first -%}{%- assign _url = '/products/' | append: _prod -%}{%- endif -%}
-        {%- unless forloop.first -%},{%- endunless -%}{"title":{{ block.settings.title | default: '' | json }},"offer":{{ block.settings.offer | default: '' | json }},"collection":{{ _coll | json }},"product":{{ _prod | json }},"url":{{ _url | json }}}
+        {%- assign _img = '' -%}{%- if block.settings.image != blank -%}{%- assign _img = block.settings.image | image_url: width: 600 -%}{%- elsif block.settings.image_url != blank -%}{%- assign _img = block.settings.image_url -%}{%- endif -%}
+        {%- unless forloop.first -%},{%- endunless -%}{"title":{{ block.settings.title | default: '' | json }},"offer":{{ block.settings.offer | default: '' | json }},"collection":{{ _coll | json }},"product":{{ _prod | json }},"url":{{ _url | json }},"image":{{ _img | json }}}
       {%- endfor -%}
     ]</script>
   {%- else -%}
@@ -62,55 +64,45 @@
 </section>
 
 <style>
-  .gp{background:#fff;color:#141414;}
-  .gp-hero{background:#141414;text-align:center;padding:56px 24px 40px;}
-  .gp-hero-inner{max-width:680px;margin:0 auto;}
-  .gp-eyebrow{font-family:var(--font-body--family), sans-serif;text-transform:uppercase;letter-spacing:.22em;font-size:12px;color:#c9bfae;margin:0 0 10px;}
-  .gp-title-h{font-family:var(--font-heading--family), serif;font-weight:500;font-size:clamp(34px,5vw,54px);line-height:1.05;margin:0 0 12px;color:#fff;}
-  .gp-banner{display:block;width:100%;max-width:680px;height:auto;margin:0 auto 14px;}
-  .gp-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
-  .gp-lede{font-family:var(--font-body--family), sans-serif;font-size:16px;line-height:1.6;color:rgba(255,255,255,.72);max-width:560px;margin:0 auto;}
+  .gp{background:#FBF8F2;color:#141414;}
+  /* hero */
+  .gp-hero{position:relative;background:#E8D7B2;text-align:center;padding:64px 24px 56px;}
+  .gp-hero::before{content:none;}
+  .gp-hero-inner{position:relative;z-index:1;max-width:720px;margin:0 auto;}
+  .gp-eyebrow{font-family:'Lato',sans-serif;text-transform:uppercase;letter-spacing:.28em;font-size:12px;color:#a17d2b;font-weight:700;margin:0 0 14px;}
+  .gp-banner{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;}
+  .gp-title-h{font-family:Georgia,serif;font-size:clamp(34px,5vw,54px);line-height:1.05;margin:0;color:#1a1a1a;}
+  .gp-lede{font-family:'Lato',sans-serif;font-size:16px;line-height:1.6;color:#4a463d;max-width:580px;margin:18px auto 0;}
   /* founder note */
-  .gp-founder{padding:26px 22px;}
-  .gp-founder-inner{max-width:880px;margin:0 auto;display:flex;gap:22px;align-items:center;}
-  .gp-founder-photo{width:104px;height:104px;border-radius:50%;object-fit:cover;flex:0 0 auto;box-shadow:0 4px 16px rgba(0,0,0,.1);}
-  .gp-founder-kicker{font-family:var(--font-body--family), sans-serif;text-transform:uppercase;letter-spacing:.22em;font-size:11px;color:#8a8377;margin:0 0 8px;}
-  .gp-founder-quote{font-family:var(--font-body--family), sans-serif;font-style:italic;font-size:15.5px;line-height:1.62;color:#413d36;margin:0 0 10px;max-width:640px;}
-  .gp-founder-name{font-family:var(--font-heading--family), serif;font-weight:700;font-size:20px;color:#141414;margin:0;}
+  .gp-founder{background:#F1E9DC;padding:38px 22px;}
+  .gp-founder-inner{max-width:900px;margin:0 auto;display:flex;gap:26px;align-items:center;}
+  .gp-founder-photo{width:112px;height:112px;border-radius:50%;object-fit:cover;flex:0 0 auto;box-shadow:0 6px 20px rgba(0,0,0,.12);}
+  .gp-founder-kicker{font-family:'Lato',sans-serif;text-transform:uppercase;letter-spacing:.24em;font-size:11px;color:#9a8a6d;font-weight:700;margin:0 0 10px;}
+  .gp-founder-quote{font-family:Georgia,serif;font-style:italic;font-size:16.5px;line-height:1.65;color:#3a352c;margin:0 0 10px;max-width:660px;}
+  .gp-founder-sig{height:46px;width:auto;display:block;}
   /* grid */
-  .gp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1200px;margin:0 auto;padding:20px 24px 76px;}
-  .gp-card{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;border:1px solid #ece7df;cursor:pointer;}
-  .gp-front,.gp-back{position:absolute;inset:0;transition:opacity .45s ease;}
-  .gp-front{background:#fff;}
-  .gp-front img{width:100%;height:100%;object-fit:cover;display:block;}
-  .gp-front-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f5f1ea;}
-  .gp-front-ph svg{width:56px;height:56px;color:#cabfad;}
-  .gp-back{background:#F9F3ED;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;}
-  .gp-card:hover .gp-front,.gp-card.is-flipped .gp-front{opacity:0;}
-  .gp-card:hover .gp-back,.gp-card.is-flipped .gp-back{opacity:1;}
-  .gp-card-title{font-family:var(--font-body--family), sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:10px;color:#8a8377;margin-bottom:10px;}
-  .gp-offer{font-family:var(--font-heading--family), serif;font-size:clamp(15px,1.5vw,21px);line-height:1.25;color:#141414;}
-  .gp-shop{margin-top:16px;font-family:var(--font-body--family), sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:11px;text-decoration:none;color:#141414;border-bottom:1px solid #141414;padding-bottom:2px;}
-  .gp-empty{text-align:center;font-family:var(--font-body--family), sans-serif;color:#8a8377;font-style:italic;padding:40px 24px 72px;}
+  .gp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1200px;margin:0 auto;padding:46px 24px 80px;}
+  .gp-card{display:flex;flex-direction:column;background:#fff;border:1px solid #ECE3D3;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:box-shadow .18s ease, transform .18s ease;}
+  .gp-card:hover{box-shadow:0 16px 40px rgba(60,45,20,.14);transform:translateY(-3px);}
+  .gp-img{position:relative;background:#fff;aspect-ratio:4/3;border-bottom:1px solid #F0E9DB;}
+  .gp-img img{width:100%;height:100%;object-fit:contain;padding:16px;box-sizing:border-box;display:block;}
+  .gp-img-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff;}
+  .gp-img-ph svg{width:56px;height:56px;color:#cdbfa4;}
+  .gp-flag{position:absolute;top:12px;left:12px;background:#141414;color:#fff;font-family:'Lato',sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;padding:6px 12px;border-radius:30px;}
+  .gp-body{display:flex;flex-direction:column;flex:1;padding:22px 22px 24px;}
+  .gp-label{font-family:'Lato',sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:10.5px;font-weight:800;color:#c2a15e;margin-bottom:9px;}
+  .gp-offer{font-family:'Lato',sans-serif;font-size:15px;line-height:1.5;color:#2c2820;margin:0 0 16px;flex:1;}
+  .gp-shop{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:#141414;color:#fff;font-family:'Lato',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:800;padding:11px 20px;border-radius:40px;}
+  .gp-arrow{font-size:15px;line-height:1;}
+  .gp-empty{text-align:center;font-family:'Lato',sans-serif;color:#8a8377;font-style:italic;padding:40px 24px 72px;}
+  @media (max-width:1023px){ .gp-grid{grid-template-columns:repeat(2,1fr);} }
   @media (max-width:749px){
-    .gp-grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:16px 16px 56px;}
+    .gp-hero{padding:44px 18px 40px;}
+    .gp-grid{grid-template-columns:1fr;gap:16px;padding:32px 16px 56px;}
     .gp-founder-inner{flex-direction:column;text-align:center;gap:16px;}
-    .gp-offer{font-size:15px;}
+    .gp-founder-sig{margin:0 auto;}
   }
 </style>
-
-<script>
-  (function(){
-    var root=document.querySelector('.gp[data-section-id="{{ section.id }}"]');
-    if(!root){return;}
-    root.querySelectorAll('[data-gift]').forEach(function(card){
-      card.addEventListener('click',function(e){
-        if(e.target.closest('.gp-shop')){return;}
-        card.classList.toggle('is-flipped');
-      });
-    });
-  })();
-</script>
 
 {% schema %}
 {
@@ -130,7 +122,7 @@
         { "type": "image_picker", "id": "image", "label": "Gift image" },
         { "type": "text", "id": "image_url", "label": "Or paste image URL" },
         { "type": "text", "id": "title", "label": "Gift name (optional, small label)" },
-        { "type": "textarea", "id": "offer", "label": "Offer text (shown on hover / tap)" },
+        { "type": "textarea", "id": "offer", "label": "Offer text" },
         { "type": "url", "id": "link", "label": "Shop link (optional)" }
       ]
     }
